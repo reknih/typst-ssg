@@ -41,8 +41,9 @@ jobs:
             -v "$PWD:/workspace" \
             -w /workspace \
             -e TYPST_FEATURES=html \
+            --entrypoint sh \
             ghcr.io/typst/typst:0.14.0 \
-            sh -c '
+            -c '
               find typst/pages -name "*.typ" | while read typfile; do
                 relpath="${typfile#typst/pages/}"
                 htmlfile="${relpath%.typ}.html"
