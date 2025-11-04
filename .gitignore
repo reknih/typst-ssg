@@ -1,0 +1,9 @@
+# Build output
+dist/
+
+# Typst cache
+.typst-cache/
+
+# OS files
+.DS_Store
+Thumbs.db
