@@ -24,8 +24,6 @@ jobs:
   # Build job
   build:
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/typst/typst:0.14.0
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,29 +32,26 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Build with Typst
-        shell: sh
-        env:
-          TYPST_FEATURES: html
         run: |
           echo "Building Typst site..."
           mkdir -p dist
 
-          # Find and compile all .typ files
-          find typst/pages -name "*.typ" | while read typfile; do
-            # Get relative path from typst/pages/
-            relpath="${typfile#typst/pages/}"
-
-            # Convert .typ extension to .html
-            htmlfile="${relpath%.typ}.html"
-
-            # Create output directory if needed
-            outdir="dist/$(dirname "$htmlfile")"
-            mkdir -p "$outdir"
-
-            # Compile Typst to HTML
-            echo "Compiling $typfile -> dist/$htmlfile"
-            typst compile --format html "$typfile" "dist/$htmlfile"
-          done
+          # Run Typst compilation in Docker container
+          docker run --rm \
+            -v "$PWD:/workspace" \
+            -w /workspace \
+            -e TYPST_FEATURES=html \
+            ghcr.io/typst/typst:0.14.0 \
+            sh -c '
+              find typst/pages -name "*.typ" | while read typfile; do
+                relpath="${typfile#typst/pages/}"
+                htmlfile="${relpath%.typ}.html"
+                outdir="dist/$(dirname "$htmlfile")"
+                mkdir -p "$outdir"
+                echo "Compiling $typfile -> dist/$htmlfile"
+                typst compile --format html "$typfile" "dist/$htmlfile"
+              done
+            '
 
           echo "Build complete! Output in dist/"
 
