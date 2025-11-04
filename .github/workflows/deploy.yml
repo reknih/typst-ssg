@@ -34,10 +34,31 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Build with Typst
+        shell: sh
+        env:
+          TYPST_FEATURES: html
         run: |
-          # The build script uses TYPST_FEATURES=html
-          chmod +x build.sh
-          ./build.sh
+          echo "Building Typst site..."
+          mkdir -p dist
+
+          # Find and compile all .typ files
+          find typst/pages -name "*.typ" | while read typfile; do
+            # Get relative path from typst/pages/
+            relpath="${typfile#typst/pages/}"
+
+            # Convert .typ extension to .html
+            htmlfile="${relpath%.typ}.html"
+
+            # Create output directory if needed
+            outdir="dist/$(dirname "$htmlfile")"
+            mkdir -p "$outdir"
+
+            # Compile Typst to HTML
+            echo "Compiling $typfile -> dist/$htmlfile"
+            typst compile --format html "$typfile" "dist/$htmlfile"
+          done
+
+          echo "Build complete! Output in dist/"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
