@@ -21,7 +21,7 @@ including HTML (experimental as of v0.13+).
 - *HTML Export:* Experimental feature (requires `--features html` flag)
 - *Deployment:* GitHub Actions with `actions/deploy-pages`
 
-#link("/index.html")[← Back to Home]
+#link("../index.html")[← Back to Home]
 
 ---
 

@@ -14,7 +14,7 @@ This site demonstrates how Typst's experimental HTML export feature can be used
 to create static websites. Each `.typ` file in the `typst/pages/` directory
 corresponds to an HTML page.
 
-#link("/about/me.html")[Learn more about me]
+#link("about/me.html")[Learn more about me]
 
 == Getting Started
 
